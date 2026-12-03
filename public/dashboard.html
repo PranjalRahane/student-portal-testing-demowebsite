@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="login-box wide">
+    <h2 id="welcome">Welcome</h2>
+    <p id="profile"></p>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+
+    <h3>Available Courses</h3>
+    <table id="coursesTable">
+        <thead><tr><th>ID</th><th>Course</th><th>Credits</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <p id="message"></p>
+</div>
+<script>
+const token = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+const headers = { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "index.html";
+}
+
+async function load() {
+    const meRes = await fetch("/api/me", { headers });
+    if (!meRes.ok) return logout();
+    const me = await meRes.json();
+    document.getElementById("welcome").innerText = "Welcome, " + me.fullName;
+    document.getElementById("profile").innerText = me.email + " | " + me.username;
+
+    const courses = await (await fetch("/api/courses", { headers })).json();
+    const tbody = document.querySelector("#coursesTable tbody");
+    tbody.innerHTML = "";
+    courses.forEach(c => {
+        const enrolled = me.courses.includes(c.id);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${c.id}</td><td>${c.name}</td><td>${c.credits}</td>
+            <td><button id="${enrolled ? "drop" : "enroll"}-${c.id}"
+                onclick="act('${enrolled ? "drop" : "enroll"}','${c.id}')">${enrolled ? "Drop" : "Enroll"}</button></td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+async function act(action, courseId) {
+    const res = await fetch("/api/" + action, { method: "POST", headers, body: JSON.stringify({ courseId }) });
+    document.getElementById("message").innerText = (await res.json()).message;
+    load();
+}
+load();
+</script>
+</body>
+</html>

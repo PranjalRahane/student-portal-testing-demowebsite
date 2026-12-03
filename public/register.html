@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="login-box">
+    <h2>Student Registration</h2>
+    <input type="text" id="fullName" placeholder="Full Name">
+    <input type="text" id="email" placeholder="Email">
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button id="registerBtn" onclick="register()">Register</button>
+    <p id="message"></p>
+    <p>Already registered? <a id="loginLink" href="index.html">Login</a></p>
+</div>
+<script>
+async function register() {
+    const body = {
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value
+    };
+    const message = document.getElementById("message");
+    try {
+        const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        message.innerHTML = data.message;
+        if (res.ok) setTimeout(() => window.location.href = "index.html", 1200);
+    } catch (e) {
+        message.innerHTML = "Server error. Try again";
+    }
+}
+</script>
+</body>
+</html>
